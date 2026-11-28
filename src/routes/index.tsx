@@ -32,56 +32,40 @@ export const Route = createFileRoute("/")({
 });
 
 const STAGES = [
-  { n: "01", title: "Your idea.", img: stageIdea, alt: "Notebook with app wireframe sketches and sticky notes", text: "It starts on paper: a problem you've seen, a sketch, a sticky note. Pick a real social problem worth solving.", note: "start messy" },
-  { n: "02", title: "Your application.", img: stageApp, alt: "Laptop and smartphone showing a community app", text: "Over one month, turn the sketch into a working product — designed, built and tested by your team of two.", note: "ship it" },
-  { n: "03", title: "Your chance to win.", img: stageWin, alt: "Glass trophy and certificate with a purple seal", text: "Present it live to the judges. The strongest projects win; every valid submission earns a certificate.", note: "be proud" },
+  {
+    n: "01",
+    label: "Stage 01 — Your idea",
+    title: "Your idea.",
+    img: stageIdea,
+    alt: "Open notebook with hand-drawn app wireframe sketches, sticky notes, and purple stationery",
+    text: "It starts on paper: a problem you've seen, a sketch, a sticky note. Pick a real social problem worth solving.",
+    note: "start messy",
+  },
+  {
+    n: "02",
+    label: "Stage 02 — Your application",
+    title: "Your application.",
+    img: stageApp,
+    alt: "Laptop and smartphone displaying a polished community application interface",
+    text: "Turn that idea into something real. Design, build and develop a functional technology product.",
+    note: "build it real",
+  },
+  {
+    n: "03",
+    label: "Stage 03 — Your chance to win",
+    title: "Your chance to win.",
+    img: stageWin,
+    alt: "Glass trophy, participation certificate, and finished application displayed on a laptop",
+    text: "Present what you've built, demonstrate your impact and earn recognition for your work.",
+    note: "own the room",
+  },
 ];
 
 function Home() {
   const { data: s } = useSuspenseQuery(settingsQuery);
   return (
     <SiteLayout>
-      {/* Hero */}
-      <section className="relative bg-lavender">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-10 sm:px-8 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-24">
-          <div className="relative z-10">
-            <p className="eyebrow text-primary">Welcome to Appathon.</p>
-            <h1 className="mt-5 font-display display-xl">
-              Your idea. <br className="hidden sm:block" />
-              Your <em className="text-primary">application.</em> <br className="hidden sm:block" />
-              Your chance to win.
-            </h1>
-            <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-              A one-month application-building challenge where students turn imagination into functional technology products.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 font-medium text-primary-foreground transition hover:bg-primary/90">
-                Begin Journey <ArrowRight className="size-4" aria-hidden />
-              </Link>
-              <a href="/#social-impact" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-foreground/15 bg-card px-7 font-medium transition hover:border-primary">
-                Explore Competition <ArrowDown className="size-4" aria-hidden />
-              </a>
-            </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-1 gap-px overflow-hidden rounded-lg border border-lavender-deep bg-lavender-deep sm:grid-cols-3">
-              {[["Registration", showDate(s.regOpen)], ["Event date", showDate(s.eventDate)], ["Venue", show(s.venue)]].map(([k, v]) => (
-                <div key={k} className="bg-card px-4 py-3">
-                  <dt className="eyebrow text-muted-foreground">{k}</dt>
-                  <dd className="mt-1 text-sm font-medium">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="relative">
-            <div className="relative overflow-hidden rounded-xl shadow-[var(--shadow-soft)]">
-              <img src={heroDesk} alt="Overhead view of a creative desk with a laptop, phone, sketches and sticky notes" width={1536} height={1024} fetchPriority="high" className="aspect-[4/3] w-full object-cover object-[60%_50%] sm:aspect-[3/2]" />
-            </div>
-            <Seal className="absolute -bottom-8 -left-4 size-24 rotate-[-12deg] rounded-full bg-background p-1 sm:size-28 lg:-left-10" />
-            <p aria-hidden className="absolute -top-6 right-4 rotate-[4deg] font-hand text-3xl text-primary">this could be yours ↓</p>
-          </div>
-        </div>
-      </section>
-
-      <StoryStages />
+      <IntegratedHero s={s} />
 
       {/* Competition */}
       <section className="bg-background">
@@ -173,47 +157,203 @@ function Home() {
   );
 }
 
-function StoryStages() {
+function IntegratedHero({ s }: { s: Record<string, string> }) {
   const [active, setActive] = useState(0);
-  const refs = useRef<(HTMLElement | null)[]>([]);
+  const [progress, setProgress] = useState(0);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset["i"] ?? 0));
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    refs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    let raf = 0;
+    const update = () => {
+      const el = wrapRef.current;
+      if (!el || window.innerWidth < 1024) return;
+      const rect = el.getBoundingClientRect();
+      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+      const raw = Math.max(0, Math.min(1, -rect.top / scrollable));
+      setProgress(raw);
+      setActive(raw < 0.34 ? 0 : raw < 0.68 ? 1 : 2);
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
+
+  const jumpToStage = (idx: number) => {
+    setActive(idx);
+    const el = wrapRef.current;
+    if (!el || window.innerWidth < 1024) return;
+    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+    const top = el.getBoundingClientRect().top + window.scrollY + (idx / 2.2) * scrollable;
+    window.scrollTo({ top, behavior: "smooth" });
+  };
+
+  const current = STAGES[active] ?? STAGES[0]!;
+  const meta = [
+    ["Registration", showDate(s["regOpen"])],
+    ["Event Date", showDate(s["eventDate"])],
+    ["Venue", show(s["venue"])],
+  ] as const;
+
   return (
-    <section aria-label="The journey" className="bg-background">
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:grid lg:grid-cols-2 lg:gap-16 lg:py-10">
-        <div className="hidden lg:block">
-          <div className="sticky top-24 py-10">
-            <div className="relative aspect-[1312/1199] overflow-hidden rounded-xl bg-lavender">
-              {STAGES.map((st, i) => (
-                <img key={st.n} src={st.img} alt="" aria-hidden width={1312} height={1199} loading="lazy" className="absolute inset-0 size-full object-cover transition-opacity duration-700" style={{ opacity: active === i ? 1 : 0 }} />
-              ))}
+    <section aria-label="Appathon hero" className="relative bg-lavender">
+      {/* Desktop: controlled scroll-driven 3-stage hero */}
+      <div ref={wrapRef} className="hidden lg:block lg:min-h-[210vh]">
+        <div className="sticky top-16 flex min-h-[calc(100vh-4rem)] items-center">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-8 py-10 lg:grid-cols-[1.05fr_1fr]">
+            <div className="relative z-10">
+              <p className="eyebrow text-primary">Welcome to Appathon.</p>
+              <h1 className="mt-4 font-display display-xl">
+                Your idea. <br />
+                Your <em className="text-primary">application.</em> <br />
+                Your chance to win.
+              </h1>
+              <p className="mt-5 max-w-lg text-base text-muted-foreground xl:text-lg">
+                A one-month application-building challenge where students turn imagination into functional technology products.
+              </p>
+
+              {/* Synchronized stage storytelling block */}
+              <div className="mt-6 rounded-xl border border-lavender-deep bg-card/85 p-5 shadow-[var(--shadow-soft)] backdrop-blur-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="eyebrow text-primary" aria-live="polite">{current.label}</p>
+                  <span className="font-hand text-2xl text-primary">— {current.note}</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/90 xl:text-base">{current.text}</p>
+                <div className="mt-4 flex items-center gap-2" role="tablist" aria-label="Journey stages">
+                  {STAGES.map((st, i) => (
+                    <button
+                      key={st.n}
+                      type="button"
+                      role="tab"
+                      aria-selected={active === i}
+                      onClick={() => jumpToStage(i)}
+                      className="group flex flex-1 flex-col gap-1.5 text-left"
+                    >
+                      <span className="h-1 w-full overflow-hidden rounded-full bg-lavender-deep">
+                        <span
+                          className="block h-full rounded-full bg-primary transition-all duration-300"
+                          style={{
+                            width:
+                              i < active
+                                ? "100%"
+                                : i === active
+                                  ? `${Math.max(25, Math.min(100, ((progress - i * 0.33) / 0.34) * 100))}%`
+                                  : "0%",
+                          }}
+                        />
+                      </span>
+                      <span className={`font-mono text-[10px] uppercase tracking-wider transition-colors ${active === i ? "text-primary font-semibold" : "text-muted-foreground group-hover:text-foreground"}`}>
+                        {st.n} · {st.title.replace(".", "")}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 font-medium text-primary-foreground transition hover:bg-primary/90">
+                  Begin Journey <ArrowRight className="size-4" aria-hidden />
+                </Link>
+                <a href="/#social-impact" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-foreground/15 bg-card px-7 font-medium transition hover:border-primary">
+                  Explore Competition <ArrowDown className="size-4" aria-hidden />
+                </a>
+              </div>
+
+              <dl className="mt-7 grid max-w-lg grid-cols-3 gap-px overflow-hidden rounded-lg border border-lavender-deep bg-lavender-deep">
+                {meta.map(([k, v]) => (
+                  <div key={k} className="bg-card px-4 py-2.5">
+                    <dt className="eyebrow text-muted-foreground">{k}</dt>
+                    <dd className="mt-0.5 text-sm font-medium">{v}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <div className="mt-4 flex gap-2" aria-hidden>
-              {STAGES.map((st, i) => <span key={st.n} className="h-0.5 flex-1 rounded bg-lavender-deep"><span className="block h-full rounded bg-primary transition-all duration-500" style={{ width: active >= i ? "100%" : "0%" }} /></span>)}
+
+            <div className="relative">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-soft)]">
+                {STAGES.map((st, i) => (
+                  <img
+                    key={st.n}
+                    src={st.img}
+                    alt={i === active ? st.alt : ""}
+                    aria-hidden={i !== active}
+                    width={1312}
+                    height={1199}
+                    fetchPriority={i === 0 ? "high" : undefined}
+                    className="absolute inset-0 size-full object-cover transition-all duration-700"
+                    style={{
+                      opacity: active === i ? 1 : 0,
+                      transform: active === i ? "scale(1)" : "scale(1.04)",
+                    }}
+                  />
+                ))}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/75 via-ink/25 to-transparent p-6 text-ink-foreground">
+                  <p className="eyebrow text-purple-soft">{current.label}</p>
+                  <p className="mt-1 font-display text-3xl">{current.title}</p>
+                </div>
+              </div>
+              <Seal className="absolute -bottom-8 -left-8 size-28 rotate-[-12deg] rounded-full bg-background p-1" />
+              <p aria-hidden className="absolute -top-6 right-4 rotate-[3deg] font-hand text-3xl text-primary">scroll the journey ↓</p>
             </div>
           </div>
         </div>
-        <ol className="space-y-16 lg:space-y-0">
-          {STAGES.map((st, i) => (
-            <li key={st.n} data-i={i} ref={(el) => { refs.current[i] = el; }} className="lg:flex lg:min-h-[70vh] lg:items-center">
-              <div>
-                <img src={st.img} alt={st.alt} width={1312} height={1199} loading="lazy" className="mb-6 aspect-[4/3] w-full rounded-xl object-cover lg:hidden" />
-                <p className="eyebrow text-primary">Stage {st.n}</p>
-                <h2 className="mt-3 font-display display-lg">{st.title}</h2>
-                <p className="mt-4 max-w-md text-lg text-muted-foreground">{st.text}</p>
-                <p aria-hidden className="mt-4 font-hand text-2xl text-primary">— {st.note}</p>
+      </div>
+
+      {/* Mobile & tablet: naturally stacked cohesive hero */}
+      <div className="lg:hidden">
+        <div className="mx-auto max-w-3xl px-5 pb-16 pt-10 sm:px-8 md:pt-14">
+          <p className="eyebrow text-primary">Welcome to Appathon.</p>
+          <h1 className="mt-4 font-display display-xl">
+            Your idea. Your <em className="text-primary">application.</em> Your chance to win.
+          </h1>
+          <p className="mt-5 text-base text-muted-foreground sm:text-lg">
+            A one-month application-building challenge where students turn imagination into functional technology products.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 font-medium text-primary-foreground transition hover:bg-primary/90">
+              Begin Journey <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <a href="/#social-impact" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-foreground/15 bg-card px-7 font-medium transition hover:border-primary">
+              Explore Competition <ArrowDown className="size-4" aria-hidden />
+            </a>
+          </div>
+          <dl className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-lavender-deep bg-lavender-deep sm:grid-cols-3">
+            {meta.map(([k, v]) => (
+              <div key={k} className="bg-card px-4 py-3">
+                <dt className="eyebrow text-muted-foreground">{k}</dt>
+                <dd className="mt-1 text-sm font-medium">{v}</dd>
               </div>
-            </li>
-          ))}
-        </ol>
+            ))}
+          </dl>
+          <div className="mt-10 space-y-6">
+            <div className="overflow-hidden rounded-xl shadow-[var(--shadow-soft)]">
+              <img src={heroDesk} alt="Overhead view of a creative desk with a laptop, phone, sketches and sticky notes" width={1536} height={1024} fetchPriority="high" className="aspect-[16/10] w-full object-cover" />
+            </div>
+            <ol className="space-y-5">
+              {STAGES.map((st, i) => (
+                <li key={st.n} className="overflow-hidden rounded-xl border border-lavender-deep bg-card">
+                  <img src={st.img} alt={st.alt} width={1312} height={1199} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+                  <div className="p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="eyebrow text-primary">{st.label}</p>
+                      <span aria-hidden className="font-hand text-xl text-primary">— {st.note}</span>
+                    </div>
+                    <h2 className="mt-2 font-display text-3xl">{st.title}</h2>
+                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">{st.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       </div>
     </section>
   );
