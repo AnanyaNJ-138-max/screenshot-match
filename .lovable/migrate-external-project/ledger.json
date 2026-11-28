@@ -1,0 +1,37 @@
+[
+  {
+    "capability": "application_code",
+    "source": "github:AnayaAcharya24/screenshot-match",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "database_schema",
+    "source": "drizzle/migrations/0000_appathon_core.sql",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "database_records",
+    "source": "external_database",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Request CSV or JSON record exports after preview if existing data needs to be imported"
+  },
+  {
+    "capability": "auth_identities",
+    "source": "supabase_auth",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Use Lovable Cloud authentication; request user exports after preview if existing accounts need migration"
+  },
+  {
+    "capability": "verification",
+    "source": "runtime_and_build",
+    "outcome": "verify",
+    "status": "verified",
+    "next_action": "None"
+  }
+]
