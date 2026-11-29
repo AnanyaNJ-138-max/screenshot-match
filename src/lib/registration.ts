@@ -1,7 +1,17 @@
 import { z } from "zod";
 
-export const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year", "Postgraduate", "Other"] as const;
-export const STAGES = ["Idea", "Prototype", "MVP / Working product", "Launched / Live users"] as const;
+export const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year"] as const;
+export const STAGES = ["Idea", "Prototype", "MVP / Working Product", "Launched / Live Users"] as const;
+
+export const INDIAN_STATES = [
+  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat",
+  "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh",
+  "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab",
+  "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
+  "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh",
+  "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh",
+  "Lakshadweep", "Puducherry",
+] as const;
 
 /** Digits only, keeping the last 10 for Indian-style mobile numbers with a country code. */
 export function normalizePhone(v: string): string {
@@ -16,10 +26,12 @@ const person = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address").max(255),
   phone: z.string().trim().refine((v) => /^\d{10,13}$/.test(normalizePhone(v)), "Enter a valid mobile number (10 digits)"),
   college: req("College name", 160),
+  degree: req("Undergraduate degree programme", 120),
   department: req("Department"),
   year: z.enum(YEARS, { message: "Choose a year of study" }),
   city: req("City", 80),
   state: req("State", 80),
+  ugEligible: z.literal(true, { message: "You must confirm current enrollment in an undergraduate degree programme" }),
 });
 export type Person = z.infer<typeof person>;
 
@@ -42,6 +54,7 @@ export const registrationSchema = z
       stage: z.enum(STAGES, { message: "Choose a development stage" }),
       demo: optionalUrl,
     }),
+    rulesAccepted: z.literal(true, { message: "You must read and accept the APPATHON Rules & Regulations" }),
     consent: z.literal(true, { message: "You must agree to the rules and privacy notice" }),
   })
   .superRefine((d, ctx) => {

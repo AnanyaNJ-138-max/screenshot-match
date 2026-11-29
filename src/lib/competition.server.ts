@@ -30,20 +30,26 @@ export async function createRegistration(d: RegistrationInput): Promise<Register
 
   for (let attempt = 0; attempt < 4; attempt++) {
     const code = generateCode();
+    const nowIso = new Date().toISOString();
     const { data, error } = await supabaseAdmin
       .from("registrations")
       .insert({
         registration_code: code,
         leader_name: d.leader.name, leader_email: d.leader.email, leader_phone: phones[0]!,
-        leader_college: d.leader.college, leader_department: d.leader.department, leader_year: d.leader.year,
+        leader_college: d.leader.college, leader_degree: d.leader.degree, leader_department: d.leader.department, leader_year: d.leader.year,
         leader_city: d.leader.city, leader_state: d.leader.state,
+        leader_ug_eligible: true,
         partner_name: d.partner.name, partner_email: d.partner.email, partner_phone: phones[1]!,
-        partner_college: d.partner.college, partner_department: d.partner.department, partner_year: d.partner.year,
+        partner_college: d.partner.college, partner_degree: d.partner.degree, partner_department: d.partner.department, partner_year: d.partner.year,
         partner_city: d.partner.city, partner_state: d.partner.state,
+        partner_ug_eligible: true,
         project_title: d.project.title, problem_statement: d.project.problem, project_description: d.project.description,
         innovation: d.project.innovation, technology: d.project.technology, development_stage: d.project.stage,
         demo_link: d.project.demo || null,
+        rules_accepted: true,
+        rules_accepted_at: nowIso,
         consent: true,
+        consent_at: nowIso,
       })
       .select("id, registration_code")
       .single();

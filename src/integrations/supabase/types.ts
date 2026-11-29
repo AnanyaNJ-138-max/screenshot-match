@@ -45,6 +45,7 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          error_details: string | null
           id: string
           kind: string
           registration_id: string | null
@@ -55,6 +56,7 @@ export type Database = {
         Insert: {
           body: string
           created_at?: string
+          error_details?: string | null
           id?: string
           kind: string
           registration_id?: string | null
@@ -65,6 +67,7 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          error_details?: string | null
           id?: string
           kind?: string
           registration_id?: string | null
@@ -191,6 +194,7 @@ export type Database = {
       registrations: {
         Row: {
           consent: boolean
+          consent_at: string | null
           created_at: string
           demo_link: string | null
           development_stage: string
@@ -198,29 +202,36 @@ export type Database = {
           innovation: string
           leader_city: string
           leader_college: string
+          leader_degree: string
           leader_department: string
           leader_email: string
           leader_name: string
           leader_phone: string
           leader_state: string
+          leader_ug_eligible: boolean
           leader_year: string
           partner_city: string
           partner_college: string
+          partner_degree: string
           partner_department: string
           partner_email: string
           partner_name: string
           partner_phone: string
           partner_state: string
+          partner_ug_eligible: boolean
           partner_year: string
           problem_statement: string
           project_description: string
           project_title: string
           registration_code: string
+          rules_accepted: boolean
+          rules_accepted_at: string | null
           status: string
           technology: string
         }
         Insert: {
           consent: boolean
+          consent_at?: string | null
           created_at?: string
           demo_link?: string | null
           development_stage: string
@@ -228,29 +239,36 @@ export type Database = {
           innovation: string
           leader_city: string
           leader_college: string
+          leader_degree?: string
           leader_department: string
           leader_email: string
           leader_name: string
           leader_phone: string
           leader_state: string
+          leader_ug_eligible?: boolean
           leader_year: string
           partner_city: string
           partner_college: string
+          partner_degree?: string
           partner_department: string
           partner_email: string
           partner_name: string
           partner_phone: string
           partner_state: string
+          partner_ug_eligible?: boolean
           partner_year: string
           problem_statement: string
           project_description: string
           project_title: string
           registration_code: string
+          rules_accepted?: boolean
+          rules_accepted_at?: string | null
           status?: string
           technology: string
         }
         Update: {
           consent?: boolean
+          consent_at?: string | null
           created_at?: string
           demo_link?: string | null
           development_stage?: string
@@ -258,24 +276,30 @@ export type Database = {
           innovation?: string
           leader_city?: string
           leader_college?: string
+          leader_degree?: string
           leader_department?: string
           leader_email?: string
           leader_name?: string
           leader_phone?: string
           leader_state?: string
+          leader_ug_eligible?: boolean
           leader_year?: string
           partner_city?: string
           partner_college?: string
+          partner_degree?: string
           partner_department?: string
           partner_email?: string
           partner_name?: string
           partner_phone?: string
           partner_state?: string
+          partner_ug_eligible?: boolean
           partner_year?: string
           problem_statement?: string
           project_description?: string
           project_title?: string
           registration_code?: string
+          rules_accepted?: boolean
+          rules_accepted_at?: string | null
           status?: string
           technology?: string
         }

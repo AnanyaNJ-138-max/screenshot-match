@@ -43,6 +43,8 @@
   --color-ink-foreground: var(--ink-foreground);
   --color-paper: var(--paper);
   --color-paper-edge: var(--paper-edge);
+  --color-desk: var(--desk);
+  --color-desk-grain: var(--desk-grain);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-sidebar: var(--sidebar);
@@ -85,6 +87,8 @@
   --ink-foreground: oklch(0.97 0.01 300);
   --paper: oklch(0.985 0.008 85);
   --paper-edge: oklch(0.93 0.012 80);
+  --desk: oklch(0.925 0.016 72);
+  --desk-grain: oklch(0.875 0.02 68);
   --sidebar: oklch(0.985 0.006 300);
   --sidebar-foreground: oklch(0.2 0.018 290);
   --sidebar-primary: oklch(0.47 0.2 293);
@@ -132,6 +136,25 @@
     radial-gradient(oklch(0.5 0.02 80 / 0.035) 1px, transparent 1px);
   background-size: 3px 3px, 7px 7px;
   background-position: 0 0, 1px 2px;
+}
+@utility desk-surface {
+  background-color: var(--desk);
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      transparent 0px,
+      transparent 38px,
+      oklch(0.78 0.022 65 / 0.12) 39px,
+      transparent 40px
+    ),
+    repeating-linear-gradient(
+      2deg,
+      transparent 0px,
+      transparent 14px,
+      oklch(0.65 0.02 65 / 0.045) 15px,
+      transparent 16px
+    ),
+    radial-gradient(ellipse at 50% 0%, oklch(0.97 0.012 80 / 0.65), transparent 65%);
 }
 @utility torn-top {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 18 L40 10 L80 20 L130 8 L180 22 L230 12 L290 24 L340 9 L400 19 L460 7 L520 21 L580 11 L640 23 L700 8 L760 18 L820 10 L880 22 L940 9 L1000 20 L1060 11 L1120 21 L1200 12 L1200 40 L0 40 Z' fill='black'/%3E%3C/svg%3E"), linear-gradient(black, black);

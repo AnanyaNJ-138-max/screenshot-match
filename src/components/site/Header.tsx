@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetTitle, SheetClose, SheetDescription } from "@
 import { Wordmark } from "./Wordmark";
 
 export const NAV = [
+  { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/rules", label: "Rules" },
   { to: "/prizes", label: "Prizes" },
@@ -52,7 +53,7 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-2">
           <Link to="/register" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">
-            Register <ArrowUpRight className="size-4" aria-hidden />
+            Register Now <ArrowUpRight className="size-4" aria-hidden />
           </Link>
           <button type="button" onClick={() => setOpen(true)} className="inline-flex size-10 items-center justify-center rounded-full border border-border lg:hidden" aria-label="Open menu" aria-expanded={open}>
             <Menu className="size-5" aria-hidden />
@@ -71,10 +72,9 @@ export function Header() {
           </div>
           <nav aria-label="Mobile" className="px-6 py-6">
             <ul className="space-y-1">
-              <li><Link to="/" onClick={() => setOpen(false)} className="block py-2.5 font-display text-3xl">Home</Link></li>
               {NAV.map((n) => (
                 <li key={n.to}>
-                  <Link to={n.to} onClick={() => setOpen(false)} className="block py-2.5 font-display text-3xl" activeProps={{ className: "italic text-primary" }}>{n.label}</Link>
+                  <Link to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: n.to === "/" }} className="block py-2.5 font-display text-3xl" activeProps={{ className: "italic text-primary" }}>{n.label}</Link>
                 </li>
               ))}
             </ul>
