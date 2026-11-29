@@ -15,6 +15,13 @@
       "when": 1795866854082,
       "tag": "0001_appathon_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795959881932,
+      "tag": "0002_add_registration_eligibility_and_consent_fields",
+      "breakpoints": true
     }
   ]
 }
